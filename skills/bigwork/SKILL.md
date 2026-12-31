@@ -37,8 +37,10 @@ why before launching, not after.
   | Working through an explicit list or criteria: live scenarios, audits, sweeps; edits a deterministic check settles | `sonnet`, `medium` |
   | Running a script, build or test suite and returning its output | `sonnet`, `low` |
 
-- **Escalate on evidence.** When a check shows that an agent's work falls short, redo that item one step up with the
-  failure in the brief. Don't start the whole group higher just in case.
+- **Escalate on evidence.** When a check shows that an agent's work falls short, redo that item one row up with the
+  failure in the brief. Don't start the whole group higher just in case. An item that still fails in the first row, or
+  at the session model's limit, is not retried again: report it as open. Escalating follows the plan and needs no notice
+  before launch; `log()` it and name it in the report.
 - **Brief each agent as a peer with no context.** State the objective, what to return (a `schema` for anything the
   script processes further), which tools or sources to use, and where its scope ends. Vague briefs produce duplicated
   work and gaps.
