@@ -14,9 +14,10 @@ Task: `$ARGUMENTS`
 The user wants the result. Shape the orchestration to the task and run it through without pausing for sign-off; stop
 only for a decision that is genuinely theirs. The rules below fix how the work is done, not what its steps are.
 
-**In plan mode,** the plan gets an execution section: what the workflow fans out over, model and effort per group of
-agents with the reason, how results are checked, what the report will hold. After approval, run it; its steps are
-phases of the workflow, not separate sessions.
+**In plan mode,** the plan gets an execution section: what the workflow fans out over, a table of model and effort per
+group of agents, with the reason the next cheaper setting would not do, how results are checked, what the report will
+hold. After approval, run it; its steps are phases of the workflow, not separate sessions. Without plan mode, show that
+table when you launch, without waiting for an answer.
 
 **The script follows the approved plan.** Use the models and effort the plan named. If you change any, say which and
 why before launching, not after.
@@ -25,12 +26,30 @@ why before launching, not after.
 
 - **Scout before you script.** Find the real work list inline (files, call sites, questions, sources) so the fan-out
   runs over actual items, not guesses.
-- **Choose `model` and `effort` on purpose.** Set both explicitly on every `agent()` call, picked by how hard that
-  agent's job is. Never leave them to inherit by default, and never go above the session model. Agents doing the same
-  job get the same values, so they share the prompt cache.
+- **Take the cheapest setting that does the job.** Set `model` and `effort` explicitly on every `agent()` call, never
+  above the session model. Judge each item, not each role: among the pieces of one stage usually only a few need the
+  first row.
+
+  | Job | `model`, `effort` |
+  | --- | --- |
+  | A mistake is expensive and no check would show it: user data, concurrency, resource lifetimes | `opus`, `high` |
+  | Writing code, fixing a found cause, merging, reviewing a diff, refuting findings | `opus`, `medium` |
+  | Working through an explicit list or criteria: live scenarios, audits, sweeps; edits a deterministic check settles | `sonnet`, `medium` |
+  | Running a script, build or test suite and returning its output | `sonnet`, `low` |
+
+- **Escalate on evidence.** When a check shows that an agent's work falls short, redo that item one step up with the
+  failure in the brief. Don't start the whole group higher just in case.
 - **Brief each agent as a peer with no context.** State the objective, what to return (a `schema` for anything the
   script processes further), which tools or sources to use, and where its scope ends. Vague briefs produce duplicated
   work and gaps.
+- **Keep contexts short.** Every turn pays for the whole context again, so a few long agents cost more than the rest of
+  the run. Cut the work where each part can be checked on its own, so that one agent finishes in under about 200k tokens
+  of context. Put the files and lines that scouting found, and what earlier stages returned, into the brief. Long output
+  goes to a log file; the agent reads only the failures.
+- **No single wait over 4 minutes.** An agent's prompt cache expires after 5 idle minutes, and its whole context is then
+  written again at many times the price of reading it. Tell every agent that builds or tests to run that in the
+  background into a log and to wait in calls of at most 4 minutes, repeated until done; queueing for a lock counts as
+  waiting. Writers run only the tests of what they touched; the full build is a separate agent from the last row.
 - **Never let two writers share a file.** Agents that edit in parallel get disjoint files, or `isolation: 'worktree'`
   when that can't be guaranteed.
 - **Check in a separate context.** Findings, claims and changes that matter are checked by an agent whose job is to
